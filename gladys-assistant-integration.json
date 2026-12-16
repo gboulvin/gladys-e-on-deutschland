@@ -3,176 +3,507 @@
   "type": "device",
   "name": "E.ON Deutschland",
   "description": {
-    "en": "Contrats + consommation",
-    "fr": "Intégration E.ON Deutschland pour Gladys Assistant.",
-    "de": "E.ON Deutschland-Integration für Gladys Assistant.",
-    "es": "Integración de E.ON Deutschland para Gladys Assistant."
+    "en": "Track your E.ON contract, meter readings, consumption and costs",
+    "fr": "Suivez votre contrat E.ON, vos relevés de compteur, conso et coûts",
+    "de": "E.ON-Vertrag, Zählerstände, Verbrauch und Kosten im Blick behalten",
+    "es": "Controla tu contrato E.ON, lecturas del contador, consumo y costes"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-e-on-deutschland:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-e-on-deutschland/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
+  "countries": ["DE"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Your contract",
+        "fr": "Votre contrat",
+        "de": "Ihr Vertrag",
+        "es": "Su contrato"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "E.ON offers no public API: enter your tariff here (see your contract), then record your meter readings. Consumption and costs are computed locally.",
+        "fr": "E.ON n'offre pas d'API publique : saisissez ici votre tarif (voir votre contrat), puis enregistrez vos relevés. Conso et coûts sont calculés localement.",
+        "de": "E.ON bietet keine öffentliche API: Tarif hier eintragen (siehe Vertrag), dann Zählerstände erfassen. Verbrauch und Kosten werden lokal berechnet.",
+        "es": "E.ON no ofrece API pública: introduce aquí tu tarifa (ver contrato) y registra tus lecturas. Consumo y costes se calculan en local."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "contract_number",
+      "type": "string",
+      "label": {
+        "en": "Contract number",
+        "fr": "Numéro de contrat",
+        "de": "Vertragsnummer",
+        "es": "Número de contrato"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Shown on the dashboard widget, optional.",
+        "fr": "Affiché dans le widget du tableau de bord, facultatif.",
+        "de": "Wird im Dashboard-Widget angezeigt, optional.",
+        "es": "Se muestra en el widget del panel, opcional."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "placeholder": {
+        "en": "e.g. 123456789",
+        "fr": "ex. 123456789",
+        "de": "z. B. 123456789",
+        "es": "p. ej. 123456789"
+      }
+    },
+    {
+      "key": "price_per_kwh",
+      "type": "number",
+      "label": {
+        "en": "Price per kWh (EUR)",
+        "fr": "Prix du kWh (EUR)",
+        "de": "Arbeitspreis pro kWh (EUR)",
+        "es": "Precio por kWh (EUR)"
+      },
+      "description": {
+        "en": "Energy price, all taxes included.",
+        "fr": "Prix de l'énergie, toutes taxes comprises.",
+        "de": "Arbeitspreis, alle Steuern inklusive.",
+        "es": "Precio de la energía, impuestos incluidos."
+      },
+      "required": true,
+      "default": 0.35,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "key": "base_price_month",
+      "type": "number",
+      "label": {
+        "en": "Base price per month (EUR)",
+        "fr": "Abonnement mensuel (EUR)",
+        "de": "Grundpreis pro Monat (EUR)",
+        "es": "Cuota fija mensual (EUR)"
+      },
+      "description": {
+        "en": "Monthly standing charge, all taxes included.",
+        "fr": "Abonnement mensuel, toutes taxes comprises.",
+        "de": "Monatlicher Grundpreis, alle Steuern inklusive.",
+        "es": "Cuota fija mensual, impuestos incluidos."
+      },
+      "required": true,
+      "default": 12,
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "key": "monthly_advance",
+      "type": "number",
+      "label": {
+        "en": "Monthly advance payment (EUR)",
+        "fr": "Acompte mensuel (EUR)",
+        "de": "Monatlicher Abschlag (EUR)",
+        "es": "Pago a cuenta mensual (EUR)"
+      },
+      "description": {
+        "en": "Your monthly Abschlag, used for the balance.",
+        "fr": "Votre Abschlag mensuel, utilisé pour le solde.",
+        "de": "Ihr monatlicher Abschlag, für den Saldo verwendet.",
+        "es": "Su Abschlag mensual, usado para el saldo."
+      },
+      "required": true,
+      "default": 80,
+      "min": 0,
+      "max": 10000
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "record_reading",
+      "label": {
+        "en": "Record a meter reading",
+        "fr": "Enregistrer un relevé",
+        "de": "Zählerstand erfassen",
+        "es": "Registrar una lectura"
+      },
+      "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Meter reading (kWh)",
+            "fr": "Relevé du compteur (kWh)",
+            "de": "Zählerstand (kWh)",
+            "es": "Lectura del contador (kWh)"
+          },
+          "required": true,
+          "min": 0,
+          "placeholder": {
+            "en": "e.g. 12345.6",
+            "fr": "ex. 12345.6",
+            "de": "z. B. 12345.6",
+            "es": "p. ej. 12345.6"
+          }
         }
       ]
+    },
+    {
+      "key": "show_summary",
+      "label": {
+        "en": "Show the contract summary",
+        "fr": "Afficher le résumé du contrat",
+        "de": "Vertragsübersicht anzeigen",
+        "es": "Mostrar el resumen del contrato"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "meter_reading_recorded",
+      "label": {
+        "en": "Meter reading recorded",
+        "fr": "Relevé enregistré",
+        "de": "Zählerstand erfasst",
+        "es": "Lectura registrada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A meter reading was recorded from the integration settings.",
+        "fr": "Un relevé a été enregistré depuis les réglages de l'intégration.",
+        "de": "Ein Zählerstand wurde in den Einstellungen der Integration erfasst.",
+        "es": "Se registró una lectura desde los ajustes de la integración."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Contract",
+            "fr": "Contrat",
+            "de": "Vertrag",
+            "es": "Contrato"
+          }
         },
         {
-          "key": "target",
+          "key": "trend",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Daily use vs. average",
+            "fr": "Usage journalier vs moyenne",
+            "de": "Tagesverbrauch vs. Durchschnitt",
+            "es": "Uso diario vs. media"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "higher",
+              "label": {
+                "en": "Higher than average",
+                "fr": "Supérieur à la moyenne",
+                "de": "Über dem Durchschnitt",
+                "es": "Superior a la media"
+              }
+            },
+            {
+              "value": "lower",
+              "label": {
+                "en": "Lower than average",
+                "fr": "Inférieur à la moyenne",
+                "de": "Unter dem Durchschnitt",
+                "es": "Inferior a la media"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "trend",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Trend",
+            "fr": "Tendance",
+            "de": "Tendenz",
+            "es": "Tendencia"
+          }
+        },
+        {
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Meter index (kWh)",
+            "fr": "Index compteur (kWh)",
+            "de": "Zählerstand (kWh)",
+            "es": "Índice contador (kWh)"
+          }
+        },
+        {
+          "key": "consumption_kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption since previous reading (kWh)",
+            "fr": "Consommation depuis le relevé précédent (kWh)",
+            "de": "Verbrauch seit dem letzten Stand (kWh)",
+            "es": "Consumo desde la lectura anterior (kWh)"
+          }
+        },
+        {
+          "key": "daily_kwh",
+          "type": "number",
+          "label": {
+            "en": "Average kWh per day",
+            "fr": "kWh moyens par jour",
+            "de": "Durchschnitt kWh pro Tag",
+            "es": "kWh medios por día"
+          }
+        },
+        {
+          "key": "cost_eur",
+          "type": "number",
+          "label": {
+            "en": "Cost (EUR)",
+            "fr": "Coût (EUR)",
+            "de": "Kosten (EUR)",
+            "es": "Coste (EUR)"
+          }
+        },
+        {
+          "key": "balance_eur",
+          "type": "number",
+          "label": {
+            "en": "Advance payment balance (EUR)",
+            "fr": "Solde des acomptes (EUR)",
+            "de": "Abschlagssaldo (EUR)",
+            "es": "Saldo de pagos a cuenta (EUR)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "balance_negative",
+      "label": {
+        "en": "Advance payments no longer cover the cost",
+        "fr": "Les acomptes ne couvrent plus le coût",
+        "de": "Abschläge decken die Kosten nicht mehr",
+        "es": "Los pagos no cubren ya el coste"
+      },
+      "description": {
+        "en": "The balance just went below zero: a top-up is likely.",
+        "fr": "Le solde vient de passer sous zéro : un complément est probable.",
+        "de": "Der Saldo ist unter null gefallen: eine Nachzahlung ist wahrscheinlich.",
+        "es": "El saldo ha bajado de cero: es probable un pago adicional."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Contract",
+            "fr": "Contrat",
+            "de": "Vertrag",
+            "es": "Contrato"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "cost_eur",
+          "type": "number",
+          "label": {
+            "en": "Cost (EUR)",
+            "fr": "Coût (EUR)",
+            "de": "Kosten (EUR)",
+            "es": "Coste (EUR)"
+          }
+        },
+        {
+          "key": "balance_eur",
+          "type": "number",
+          "label": {
+            "en": "Advance payment balance (EUR)",
+            "fr": "Solde des acomptes (EUR)",
+            "de": "Abschlagssaldo (EUR)",
+            "es": "Saldo de pagos a cuenta (EUR)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "record_meter_reading",
+      "label": {
+        "en": "Record a meter reading",
+        "fr": "Enregistrer un relevé",
+        "de": "Zählerstand erfassen",
+        "es": "Registrar una lectura"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Store a meter reading and update consumption and cost.",
+        "fr": "Enregistre un relevé et met à jour conso et coût.",
+        "de": "Speichert einen Zählerstand und aktualisiert Verbrauch und Kosten.",
+        "es": "Guarda una lectura y actualiza consumo y coste."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Meter reading (kWh)",
+            "fr": "Relevé du compteur (kWh)",
+            "de": "Zählerstand (kWh)",
+            "es": "Lectura del contador (kWh)"
+          },
+          "required": true,
+          "min": 0,
+          "placeholder": {
+            "en": "e.g. 12345.6",
+            "fr": "ex. 12345.6",
+            "de": "z. B. 12345.6",
+            "es": "p. ej. 12345.6"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Meter index (kWh)",
+            "fr": "Index compteur (kWh)",
+            "de": "Zählerstand (kWh)",
+            "es": "Índice contador (kWh)"
+          }
+        },
+        {
+          "key": "consumption_kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption since previous reading (kWh)",
+            "fr": "Consommation depuis le relevé précédent (kWh)",
+            "de": "Verbrauch seit dem letzten Stand (kWh)",
+            "es": "Consumo desde la lectura anterior (kWh)"
+          }
+        },
+        {
+          "key": "daily_kwh",
+          "type": "number",
+          "label": {
+            "en": "Average kWh per day",
+            "fr": "kWh moyens par jour",
+            "de": "Durchschnitt kWh pro Tag",
+            "es": "kWh medios por día"
+          }
+        },
+        {
+          "key": "cost_eur",
+          "type": "number",
+          "label": {
+            "en": "Cost (EUR)",
+            "fr": "Coût (EUR)",
+            "de": "Kosten (EUR)",
+            "es": "Coste (EUR)"
+          }
+        },
+        {
+          "key": "balance_eur",
+          "type": "number",
+          "label": {
+            "en": "Advance payment balance (EUR)",
+            "fr": "Solde des acomptes (EUR)",
+            "de": "Abschlagssaldo (EUR)",
+            "es": "Saldo de pagos a cuenta (EUR)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_contract_summary",
+      "label": {
+        "en": "Get the contract summary",
+        "fr": "Lire le résumé du contrat",
+        "de": "Vertragsübersicht abrufen",
+        "es": "Obtener el resumen del contrato"
+      },
+      "description": {
+        "en": "Read the latest index, consumption, cost and balance.",
+        "fr": "Lit le dernier index, la conso, le coût et le solde.",
+        "de": "Liest letzten Stand, Verbrauch, Kosten und Saldo.",
+        "es": "Lee el último índice, consumo, coste y saldo."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Meter index (kWh)",
+            "fr": "Index compteur (kWh)",
+            "de": "Zählerstand (kWh)",
+            "es": "Índice contador (kWh)"
+          }
+        },
+        {
+          "key": "consumption_kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption since previous reading (kWh)",
+            "fr": "Consommation depuis le relevé précédent (kWh)",
+            "de": "Verbrauch seit dem letzten Stand (kWh)",
+            "es": "Consumo desde la lectura anterior (kWh)"
+          }
+        },
+        {
+          "key": "daily_kwh",
+          "type": "number",
+          "label": {
+            "en": "Average kWh per day",
+            "fr": "kWh moyens par jour",
+            "de": "Durchschnitt kWh pro Tag",
+            "es": "kWh medios por día"
+          }
+        },
+        {
+          "key": "cost_eur",
+          "type": "number",
+          "label": {
+            "en": "Cost (EUR)",
+            "fr": "Coût (EUR)",
+            "de": "Kosten (EUR)",
+            "es": "Coste (EUR)"
+          }
+        },
+        {
+          "key": "balance_eur",
+          "type": "number",
+          "label": {
+            "en": "Advance payment balance (EUR)",
+            "fr": "Solde des acomptes (EUR)",
+            "de": "Abschlagssaldo (EUR)",
+            "es": "Saldo de pagos a cuenta (EUR)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "contract_status",
+      "label": {
+        "en": "E.ON contract",
+        "fr": "Contrat E.ON",
+        "de": "E.ON-Vertrag",
+        "es": "Contrato E.ON"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Meter index, balance, last reading, daily use and cost.",
+        "fr": "Index, solde, dernier relevé, usage journalier et coût.",
+        "de": "Zählerstand, Saldo, letzter Stand, Tagesverbrauch und Kosten.",
+        "es": "Índice, saldo, última lectura, uso diario y coste."
+      },
+      "icon": "zap",
       "action_timeout_seconds": 15
     }
   ]

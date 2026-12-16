@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the E.ON Deutschland integration, created from the Gladys JavaScript template.
+- E.ON electricity contract device: meter index, average daily consumption, cost and advance-payment balance, computed locally from the tariff and the meter readings (E.ON Deutschland has no public API).
+- `record_reading` and `show_summary` actions in the Configuration screen.
+- Scene triggers `meter_reading_recorded` and `balance_negative`, scene actions `record_meter_reading` and `get_contract_summary`, and the `contract_status` dashboard widget.
+- English, French, German and Spanish texts and documentation; the integration is declared for Germany (`DE`), local transport.
+
+### Changed
+
+- The integration starts from the Gladys JavaScript template; the SDK is already at its latest version (`@gladysassistant/integration-sdk` 0.16.1).
+
+### Removed
+
+- The template's demo devices, Open-Meteo driver, scene trigger, action and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-e-on-deutschland/commits/main
