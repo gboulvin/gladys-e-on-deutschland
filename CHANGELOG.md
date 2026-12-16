@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
 ### Added
 
 - E.ON electricity contract device: meter index, average daily consumption, cost and advance-payment balance, computed locally from the tariff and the meter readings (E.ON Deutschland has no public API).
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The template's demo devices, Open-Meteo driver, scene trigger, action and widget.
 
-[Unreleased]: https://github.com/gboulvin/gladys-e-on-deutschland/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-e-on-deutschland/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-e-on-deutschland/releases/tag/v1.1.0
